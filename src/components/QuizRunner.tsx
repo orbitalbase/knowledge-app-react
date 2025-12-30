@@ -48,6 +48,21 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({
   const currentQuestion = quiz.questions[currentQuestionIdx];
   const timePercent = (timeLeft / quiz.timeLimitSeconds) * 100;
 
+  // If quiz has no questions, show error immediately
+  if (!quiz.questions || quiz.questions.length === 0) {
+    return (
+      <div className="flex flex-col h-full justify-center text-center p-6 bg-white dark:bg-gray-900 text-black dark:text-white">
+        <p className="text-gray-500 dark:text-gray-400">No questions available for this quiz.</p>
+        <button
+          onClick={onCancel}
+          className="mt-4 text-sm font-bold uppercase text-gray-500 hover:text-black dark:hover:text-white"
+        >
+          Close
+        </button>
+      </div>
+    );
+  }
+
   const handleNext = () => {
     // Calculate score for current question
     if (selectedOption === currentQuestion.correctIndex) {
