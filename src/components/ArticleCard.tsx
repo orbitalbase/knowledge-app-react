@@ -2,7 +2,19 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Quote } from "lucide-react";
-import { Article } from "../../types";
+import type { Article } from "@knowledge-system/shared/knowledge";
+import { Category } from "@knowledge-system/shared/knowledge";
+
+// Helper to convert enum to display string
+const categoryNames: Record<Category, string> = {
+  [Category.UNSPECIFIED]: "Uncategorized",
+  [Category.DEEP_DIVE]: "Deep Dive",
+  [Category.QUICK_TIP]: "Quick Tip",
+  [Category.OPINION]: "Opinion",
+  [Category.NEWS]: "News",
+  [Category.CASE_STUDY]: "Case Study",
+  [Category.FUNDAMENTAL]: "Fundamental",
+};
 
 interface ArticleCardProps {
   article: Article;
@@ -29,7 +41,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
         <div className="md:col-span-7 order-2 md:order-1 pr-0 md:pr-12 flex flex-col justify-center">
           <div className="flex items-center gap-3 mb-6">
             <span className="bg-black text-white dark:bg-white dark:text-black text-xs font-bold uppercase tracking-widest px-2 py-1">
-              {article.category}
+              {categoryNames[article.category]}
             </span>
             <span className="text-xs font-mono text-gray-500 dark:text-gray-400 uppercase">
               {article.date}
@@ -84,10 +96,10 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
       >
         <div className="flex items-center gap-2 mb-2">
           <span
-            className={`w-2 h-2 ${article.category === "News" ? "bg-red-500" : "bg-black dark:bg-white"} rounded-full`}
+            className={`w-2 h-2 ${article.category === Category.NEWS ? "bg-red-500" : "bg-black dark:bg-white"} rounded-full`}
           ></span>
           <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">
-            {article.category}
+            {categoryNames[article.category]}
           </span>
         </div>
         <Link to={`/article/${article.id}`}>
@@ -169,7 +181,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
       <div className="flex-1 flex flex-col">
         <div className="flex items-center gap-3 mb-3 border-b border-black/10 dark:border-white/10 pb-2">
           <span className="text-[10px] font-bold uppercase tracking-widest text-black dark:text-white">
-            {article.category}
+            {categoryNames[article.category]}
           </span>
           <span className="text-[10px] font-mono text-gray-500 dark:text-gray-400 ml-auto">
             {article.readTime}

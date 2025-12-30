@@ -7,7 +7,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Article } from "../../types";
+import type { Article } from "@knowledge-system/shared/knowledge";
 import { articles } from "../data";
 import { useStore } from "../context/StoreContext";
 

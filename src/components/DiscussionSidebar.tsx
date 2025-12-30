@@ -11,7 +11,8 @@ import {
   Brain,
   Play,
 } from "lucide-react";
-import { Comment, Citation } from "../../types";
+import type { Comment, Citation } from "@knowledge-system/shared/interaction";
+import { CitationType } from "@knowledge-system/shared/interaction";
 import { useStore } from "../context/StoreContext";
 import { quizzes } from "../data";
 import { QuizRunner } from "./QuizRunner";
@@ -186,7 +187,7 @@ export const DiscussionSidebar: React.FC<DiscussionSidebarProps> = ({
                             User {comment.userId.slice(-4)}
                           </div>
                           <div className="text-[10px] text-gray-400">
-                            {new Date(comment.createdAt).toLocaleDateString()}
+                            {new Date(Number(comment.createdAt)).toLocaleDateString()}
                           </div>
                         </div>
                       </div>
@@ -222,13 +223,13 @@ export const DiscussionSidebar: React.FC<DiscussionSidebarProps> = ({
                       </div>
 
                       <div className="flex items-center gap-2 mb-2">
-                        {citation.type === "youtube" && (
+                        {citation.type === CitationType.YOUTUBE && (
                           <Youtube className="text-red-600" size={16} />
                         )}
-                        {citation.type === "substack" && (
+                        {citation.type === CitationType.SUBSTACK && (
                           <FileText className="text-orange-500" size={16} />
                         )}
-                        {citation.type === "web" && (
+                        {citation.type === CitationType.WEB && (
                           <Globe className="text-blue-500" size={16} />
                         )}
                         <h4 className="font-bold text-sm leading-tight text-black dark:text-white">

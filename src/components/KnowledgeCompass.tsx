@@ -12,7 +12,8 @@ import {
   Share2,
   CornerRightUp,
 } from "lucide-react";
-import { Article, SyllabusNode } from "../../types";
+import type { Article } from "@knowledge-system/shared/knowledge";
+import type { SyllabusNode } from "@knowledge-system/shared/learning-path";
 import { articles, learningPaths } from "../data";
 
 interface KnowledgeCompassProps {

@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "type-check": "tsc --noEmit",
+    "check": "pnpm lint && pnpm type-check"
   },
   "browserslist": {
     "production": [
@@ -22,6 +24,9 @@
     ]
   },
   "dependencies": {
+    "@bufbuild/protobuf": "^2.10.2",
+    "@connectrpc/connect": "^2.0.0",
+    "@knowledge-system/shared": "workspace:*",
     "framer-motion": "^12.23.26",
     "jiti": "^2.6.1",
     "lucide-react": "^0.562.0",

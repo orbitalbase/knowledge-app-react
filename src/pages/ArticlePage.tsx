@@ -14,7 +14,8 @@ import { TableOfContents } from '../components/TableOfContents';
 import { ContextMap } from '../components/ContextMap';
 import { ResumeReadingToast } from '../components/ResumeReadingToast';
 import { useStore } from '../context/StoreContext';
-import { SyllabusNode, Comment, Citation } from '../types';
+import type { SyllabusNode } from '@knowledge-system/shared/learning-path';
+import type { Comment, Citation } from '@knowledge-system/shared/interaction';
 
 // --- Memoized Content Component to Prevent Selection Loss ---
 const ArticleContent = React.memo(({ html, onMouseUp, onClick }: {

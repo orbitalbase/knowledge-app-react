@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Quiz } from "../../types";
+import type { Quiz, QuizResult } from "@knowledge-system/shared/quiz";
 import {
   Clock,
   CheckCircle,
@@ -79,7 +79,7 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({
       score: finalScore,
       totalQuestions: quiz.questions.length,
       timeTakenSeconds: quiz.timeLimitSeconds - timeLeft,
-    });
+    } as Omit<QuizResult, "id" | "date" | "userId">);
   };
 
   // --- RESULTS VIEW ---

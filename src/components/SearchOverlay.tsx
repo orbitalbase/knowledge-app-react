@@ -8,7 +8,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { articles } from "../data";
-import { Article } from "../../types";
+import type { Article } from "@knowledge-system/shared/knowledge";
 import { useNavigate } from "react-router-dom";
 import { useStore } from "../context/StoreContext";
 

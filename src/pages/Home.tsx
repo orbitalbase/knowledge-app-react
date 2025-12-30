@@ -5,6 +5,7 @@ import { ArticleCard } from '../components/ArticleCard';
 import { ArrowRight, TrendingUp, Layers, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
+import { Category } from '@knowledge-system/shared/knowledge';
 
 const SectionHeader: React.FC<{ title: string; subtitle?: string; icon?: React.ReactNode }> = ({ title, subtitle, icon }) => (
     <div className="border-b-4 border-black dark:border-white pb-2 mb-10 flex flex-col md:flex-row md:justify-between md:items-end gap-2 transition-colors">
@@ -20,9 +21,9 @@ export const Home: React.FC = () => {
   const { user } = useStore();
   
   const heroArticle = articles.find(a => a.id === '1') || articles[0];
-  const deepDives = articles.filter(a => a.category === 'Deep Dive' && a.id !== heroArticle.id);
-  const opinions = articles.filter(a => a.category === 'Opinion');
-  const news = articles.filter(a => (a.category === 'News' || a.category === 'Case Study' || a.category === 'Quick Tip') && !a.prerequisites);
+  const deepDives = articles.filter(a => a.category === Category.DEEP_DIVE && a.id !== heroArticle.id);
+  const opinions = articles.filter(a => a.category === Category.OPINION);
+  const news = articles.filter(a => (a.category === Category.NEWS || a.category === Category.CASE_STUDY || a.category === Category.QUICK_TIP) && !a.prerequisites);
   const sidebarArticles = news.slice(0, 6);
 
   // Recommendation Logic

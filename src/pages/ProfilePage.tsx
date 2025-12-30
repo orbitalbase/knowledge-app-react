@@ -107,7 +107,7 @@ export const ProfilePage: React.FC = () => {
                                         <p className="text-gray-800">{comment.content}</p>
                                         <div className="mt-4 flex items-center gap-2 text-xs text-gray-400">
                                             <Calendar size={12} />
-                                            {new Date(comment.createdAt).toLocaleDateString()}
+                                            {new Date(Number(comment.createdAt)).toLocaleDateString()}
                                         </div>
                                     </div>
                                 );
@@ -179,7 +179,7 @@ export const ProfilePage: React.FC = () => {
                                      </div>
                                      <div className="flex gap-4 text-xs text-gray-500 border-t border-gray-100 pt-4">
                                          <div className="flex items-center gap-1">
-                                             <Calendar size={12} /> {new Date(result.date).toLocaleDateString()}
+                                             <Calendar size={12} /> {new Date(Number(result.date)).toLocaleDateString()}
                                          </div>
                                          <div className="flex items-center gap-1">
                                              <Clock size={12} /> {result.timeTakenSeconds}s

@@ -1,7 +1,10 @@
 import React, { useState, useMemo } from "react";
 import { useParams, Link } from "react-router-dom";
 import { learningPaths, articles } from "../data";
-import { SyllabusNode, Article } from "../types";
+import type { SyllabusNode } from "@knowledge-system/shared/learning-path";
+import type { Article } from "@knowledge-system/shared/knowledge";
+import { NodeStatus, NodeType } from "@knowledge-system/shared/learning-path";
+import { Difficulty } from "@knowledge-system/shared/knowledge";
 import {
   ArrowLeft,
   Clock,
@@ -20,19 +23,28 @@ import { useStore } from "../context/StoreContext";
 // --- Components ---
 
 const StatusBadge: React.FC<{
-  status: "stable" | "new" | "updated" | "archived";
+  status: NodeStatus;
 }> = ({ status }) => {
-  if (status === "stable") return null;
-  const colors = {
-    new: "bg-blue-600 text-white",
-    updated: "bg-accent-yellow text-black",
-    archived: "bg-gray-200 text-gray-500",
+  if (status === NodeStatus.STABLE) return null;
+  const colors: Record<NodeStatus, string> = {
+    [NodeStatus.UNSPECIFIED]: "",
+    [NodeStatus.STABLE]: "",
+    [NodeStatus.NEW]: "bg-blue-600 text-white",
+    [NodeStatus.UPDATED]: "bg-accent-yellow text-black",
+    [NodeStatus.ARCHIVED]: "bg-gray-200 text-gray-500",
+  };
+  const labels: Record<NodeStatus, string> = {
+    [NodeStatus.UNSPECIFIED]: "",
+    [NodeStatus.STABLE]: "",
+    [NodeStatus.NEW]: "New",
+    [NodeStatus.UPDATED]: "Updated",
+    [NodeStatus.ARCHIVED]: "Archived",
   };
   return (
     <span
       className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ml-2 ${colors[status]}`}
     >
-      {status}
+      {labels[status]}
     </span>
   );
 };
@@ -56,7 +68,7 @@ const NodeCard: React.FC<{
       )
     : [];
 
-  const isBranch = node.type === "branch";
+  const isBranch = node.type === NodeType.BRANCH;
   const totalItems = curatedArticles.length + dynamicArticles.length;
 
   return (
@@ -194,7 +206,7 @@ const LinearPathRenderer: React.FC<{
 }> = ({ roots, hasRead }) => {
   // Flatten logic
   const items = useMemo(() => {
-    const result: Array<{ type: "node" | "branch" | "end"; data: SyllabusNode | null }> = [];
+    const result: Array<{ type: "node" | "branch" | "end"; data: SyllabusNode | SyllabusNode[] | null }> = [];
     const nodesToProcess = [...roots];
 
     while (nodesToProcess.length > 0) {
@@ -203,7 +215,7 @@ const LinearPathRenderer: React.FC<{
 
       if (node.children && node.children.length > 0) {
         if (node.children.length === 1) {
-          nodesToProcess.unshift(node.children[0]);
+          nodesToProcess.unshift(node.children[0] as SyllabusNode);
         } else {
           result.push({ type: "branch", data: node.children });
         }
@@ -457,9 +469,9 @@ export const LearningPathPage: React.FC = () => {
               </div>
               <div className="flex items-center gap-3">
                 <div
-                  className={`w-3 h-3 rounded-full ${path.difficulty === "Beginner" ? "bg-green-500" : path.difficulty === "Intermediate" ? "bg-yellow-500" : "bg-red-500"}`}
+                  className={`w-3 h-3 rounded-full ${path.difficulty === Difficulty.BEGINNER ? "bg-green-500" : path.difficulty === Difficulty.INTERMEDIATE ? "bg-yellow-500" : "bg-red-500"}`}
                 ></div>
-                <span className="font-mono font-bold">{path.difficulty}</span>
+                <span className="font-mono font-bold">{path.difficulty === Difficulty.BEGINNER ? "Beginner" : path.difficulty === Difficulty.INTERMEDIATE ? "Intermediate" : "Advanced"}</span>
               </div>
               <div className="flex items-center gap-3">
                 <RefreshCw size={20} />

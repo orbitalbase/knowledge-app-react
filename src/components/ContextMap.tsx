@@ -1,7 +1,8 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowDown, CheckCircle, Lock, BookOpen } from "lucide-react";
-import { Article, SyllabusNode } from "../../types";
+import type { Article } from "@knowledge-system/shared/knowledge";
+import type { SyllabusNode } from "@knowledge-system/shared/learning-path";
 import { articles, learningPaths } from "../data";
 
 interface ContextMapProps {

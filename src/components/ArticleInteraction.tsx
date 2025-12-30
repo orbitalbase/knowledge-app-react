@@ -10,7 +10,7 @@ import {
   Check,
   Book,
 } from "lucide-react";
-import { CitationType } from "../../types";
+import { CitationType } from "@knowledge-system/shared/interaction";
 import { useStore } from "../context/StoreContext";
 
 interface SelectionMenuProps {
@@ -94,7 +94,7 @@ export const InteractionModal: React.FC<InteractionModalProps> = ({
   onClose,
 }) => {
   const { addComment, addCitation, user } = useStore();
-  const [citationType, setCitationType] = useState<CitationType>("web");
+  const [citationType, setCitationType] = useState<CitationType>(CitationType.WEB);
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("");
   const [comment, setComment] = useState("");
@@ -207,17 +207,17 @@ export const InteractionModal: React.FC<InteractionModalProps> = ({
             {mode === "citation" && (
               <>
                 <div className="grid grid-cols-3 gap-2 mb-4">
-                  {(["web", "youtube", "substack"] as const).map((t) => (
+                  {([CitationType.WEB, CitationType.YOUTUBE, CitationType.SUBSTACK]).map((t) => (
                     <button
                       key={t}
                       type="button"
                       onClick={() => setCitationType(t)}
                       className={`flex flex-col items-center justify-center gap-2 py-3 rounded-lg border-2 transition-all ${citationType === t ? "border-black bg-black text-white dark:border-white dark:bg-white dark:text-black" : "border-gray-100 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-500 text-gray-500 dark:text-gray-400"}`}
                     >
-                      {t === "web" && <Globe size={20} />}
-                      {t === "youtube" && <Youtube size={20} />}
-                      {t === "substack" && <FileText size={20} />}
-                      <span className="text-xs font-bold uppercase">{t}</span>
+                      {t === CitationType.WEB && <Globe size={20} />}
+                      {t === CitationType.YOUTUBE && <Youtube size={20} />}
+                      {t === CitationType.SUBSTACK && <FileText size={20} />}
+                      <span className="text-xs font-bold uppercase">{t === CitationType.WEB ? "web" : t === CitationType.YOUTUBE ? "youtube" : "substack"}</span>
                     </button>
                   ))}
                 </div>

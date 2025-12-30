@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronDown, CheckCircle, Layers, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { LearningPath, SyllabusNode } from "../../types";
+import type { LearningPath, SyllabusNode } from "@knowledge-system/shared/learning-path";
 import { articles } from "../data";
 
 interface SyllabusBannerProps {
