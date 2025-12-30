@@ -1,15 +1,20 @@
 
 import React, { useState } from 'react';
 import { useStore } from '../context/StoreContext';
-import { articles, quizzes } from '../data';
 import { ArticleCard } from '../components/ArticleCard';
 import { Link } from 'react-router-dom';
 import { MessageSquare, Link as LinkIcon, Bookmark, Calendar, Trophy, Clock } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { useListArticles } from '../hooks/useApi';
 
 export const ProfilePage: React.FC = () => {
   const { user, getUserData } = useStore();
   const [activeTab, setActiveTab] = useState<'saved' | 'contributions' | 'quizzes'>('saved');
+
+  // Fetch articles from API
+  const { data: articlesData } = useListArticles({});
+
+  const articles = articlesData?.articles ?? [];
 
   if (!user) {
     return (
@@ -159,7 +164,6 @@ export const ProfilePage: React.FC = () => {
                  ) : (
                      <div className="grid md:grid-cols-2 gap-4">
                          {userData.quizResults.map(result => {
-                             const quiz = quizzes.find(q => q.id === result.quizId);
                              const article = articles.find(a => a.id === result.articleId);
                              const percentage = Math.round((result.score / result.totalQuestions) * 100);
                              const passed = percentage >= 70;
@@ -171,7 +175,7 @@ export const ProfilePage: React.FC = () => {
                                              <Link to={`/article/${result.articleId}`} className="text-xs font-bold uppercase text-gray-400 hover:text-black hover:underline mb-1 block">
                                                  {article?.title || 'Unknown Article'}
                                              </Link>
-                                             <h4 className="font-bold text-lg">{quiz?.title || 'Unknown Challenge'}</h4>
+                                             <h4 className="font-bold text-lg">Challenge</h4>
                                          </div>
                                          <span className={`text-xl font-display font-bold ${passed ? 'text-green-600' : 'text-red-500'}`}>
                                              {percentage}%

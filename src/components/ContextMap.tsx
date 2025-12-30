@@ -2,11 +2,12 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowDown, CheckCircle, Lock, BookOpen } from "lucide-react";
 import type { Article } from "@knowledge-system/shared/knowledge";
-import type { SyllabusNode } from "@knowledge-system/shared/learning-path";
-import { articles, learningPaths } from "../data";
+import type { SyllabusNode, LearningPath } from "@knowledge-system/shared/learning-path";
 
 interface ContextMapProps {
   currentArticle: Article;
+  allArticles: Article[];
+  learningPaths: LearningPath[];
 }
 
 // Helper to find if an article exists deeply in a syllabus tree
@@ -22,7 +23,7 @@ const findPathForArticle = (
   return false;
 };
 
-export const ContextMap: React.FC<ContextMapProps> = ({ currentArticle }) => {
+export const ContextMap: React.FC<ContextMapProps> = ({ currentArticle, allArticles, learningPaths }) => {
   // Find which paths this article belongs to
   const parentPaths = learningPaths.filter((path) =>
     findPathForArticle(path.syllabus, currentArticle.id),
@@ -31,11 +32,11 @@ export const ContextMap: React.FC<ContextMapProps> = ({ currentArticle }) => {
   // Find prerequisite articles
   const prerequisites =
     (currentArticle.prerequisites
-      ?.map((id) => articles.find((a) => a.id === id))
+      ?.map((id) => allArticles.find((a) => a.id === id))
       .filter(Boolean) as Article[]) || [];
 
   // Find articles that require this one (Next Steps)
-  const nextSteps = articles.filter((a) =>
+  const nextSteps = allArticles.filter((a) =>
     a.prerequisites?.includes(currentArticle.id),
   );
 

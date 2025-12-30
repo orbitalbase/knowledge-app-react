@@ -13,12 +13,13 @@ import {
   CornerRightUp,
 } from "lucide-react";
 import type { Article } from "@knowledge-system/shared/knowledge";
-import type { SyllabusNode } from "@knowledge-system/shared/learning-path";
-import { articles, learningPaths } from "../data";
+import type { SyllabusNode, LearningPath } from "@knowledge-system/shared/learning-path";
 
 interface KnowledgeCompassProps {
   currentArticle: Article;
   onClose?: () => void;
+  allArticles: Article[];
+  learningPaths: LearningPath[];
 }
 
 const findSyllabusContext = (
@@ -84,17 +85,19 @@ const NodeCard: React.FC<{
 export const KnowledgeCompass: React.FC<KnowledgeCompassProps> = ({
   currentArticle,
   onClose,
+  allArticles,
+  learningPaths,
 }) => {
   const upstream =
     (currentArticle.prerequisites
-      ?.map((id) => articles.find((a) => a.id === id))
+      ?.map((id) => allArticles.find((a) => a.id === id))
       .filter(Boolean) as Article[]) || [];
-  const downstream = articles.filter((a) =>
+  const downstream = allArticles.filter((a) =>
     a.prerequisites?.includes(currentArticle.id),
   );
 
   // Broader lateral search to simulate "Web"
-  const lateral = articles.filter(
+  const lateral = allArticles.filter(
     (a) =>
       a.id !== currentArticle.id &&
       (currentArticle.relatedIds?.includes(a.id) ||

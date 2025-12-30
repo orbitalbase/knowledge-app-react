@@ -7,10 +7,10 @@ import {
   Trash2,
   ArrowUpRight,
 } from "lucide-react";
-import { articles } from "../data";
 import type { Article } from "@knowledge-system/shared/knowledge";
 import { useNavigate } from "react-router-dom";
 import { useStore } from "../context/StoreContext";
+import { useListArticles, useSearchArticles } from "../hooks/useApi";
 
 interface SearchOverlayProps {
   isOpen: boolean;
@@ -28,6 +28,39 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
   const navigate = useNavigate();
   const { recentSearches, addRecentSearch, clearRecentSearches } = useStore();
 
+  // Fetch all articles for client-side filtering (or use search API)
+  const { data: articlesData } = useListArticles({});
+  const { data: searchData } = useSearchArticles(
+    { query },
+    { enabled: query.trim().length > 0 }
+  );
+
+  // Use API search results when available, otherwise use client-side filtering
+  useEffect(() => {
+    if (query.trim() === "") {
+      setResults([]);
+      setActiveIndex(-1);
+      return;
+    }
+
+    // If API search returned results, use them
+    if (searchData?.articles) {
+      setResults(searchData.articles);
+    } else {
+      // Fallback to client-side filtering
+      const allArticles = articlesData?.articles ?? [];
+      const lowerQuery = query.toLowerCase();
+      const filtered = allArticles.filter(
+        (article) =>
+          article.title.toLowerCase().includes(lowerQuery) ||
+          article.tags.some((tag) => tag.toLowerCase().includes(lowerQuery)) ||
+          article.excerpt.toLowerCase().includes(lowerQuery),
+      );
+      setResults(filtered);
+    }
+    setActiveIndex(-1);
+  }, [query, searchData, articlesData]);
+
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
@@ -39,24 +72,6 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
       setActiveIndex(-1);
     }
   }, [isOpen]);
-
-  useEffect(() => {
-    if (query.trim() === "") {
-      setResults([]);
-      setActiveIndex(-1);
-      return;
-    }
-
-    const lowerQuery = query.toLowerCase();
-    const filtered = articles.filter(
-      (article) =>
-        article.title.toLowerCase().includes(lowerQuery) ||
-        article.tags.some((tag) => tag.toLowerCase().includes(lowerQuery)) ||
-        article.excerpt.toLowerCase().includes(lowerQuery),
-    );
-    setResults(filtered);
-    setActiveIndex(-1); // Reset selection on new query
-  }, [query]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") onClose();

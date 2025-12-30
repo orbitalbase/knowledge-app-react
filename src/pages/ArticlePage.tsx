@@ -1,20 +1,21 @@
 
 import React, { useEffect, useState, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { articles, learningPaths } from '../data'; 
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ToggleLeft, ToggleRight, MessageSquare, Bookmark, Map, Layers, EyeOff, Eye, ArrowRight, CheckCircle } from 'lucide-react';
 import { SelectionMenu, InteractionModal } from '../components/ArticleInteraction';
 import { DiscussionSidebar } from '../components/DiscussionSidebar';
 import { KnowledgeCompass } from '../components/KnowledgeCompass';
 import { PrerequisiteCheck } from '../components/PrerequisiteCheck';
-import { SyllabusBanner } from '../components/SyllabusBanner'; 
+import { SyllabusBanner } from '../components/SyllabusBanner';
 import { ReadingProgress } from '../components/ReadingProgress';
 import { TableOfContents } from '../components/TableOfContents';
 import { ContextMap } from '../components/ContextMap';
 import { ResumeReadingToast } from '../components/ResumeReadingToast';
 import { useStore } from '../context/StoreContext';
+import { useGetArticle, useListArticles, useListLearningPaths } from '../hooks/useApi';
 import type { SyllabusNode } from '@knowledge-system/shared/learning-path';
+import type { Article } from '@knowledge-system/shared/knowledge';
 import type { Comment, Citation } from '@knowledge-system/shared/interaction';
 
 // --- Memoized Content Component to Prevent Selection Loss ---
@@ -51,7 +52,7 @@ const findPathForArticle = (nodes: SyllabusNode[], articleId: string): boolean =
 };
 
 // Helper to find the NEXT article in a linear syllabus sequence
-const findNextInSyllabus = (nodes: SyllabusNode[], currentArticleId: string): { nextId: string, title: string } | null => {
+const findNextInSyllabus = (nodes: SyllabusNode[], currentArticleId: string, allArticles: Article[]): { nextId: string, title: string } | null => {
     // Flatten logic for simple next/prev finding
     const flatten = (n: SyllabusNode[]): SyllabusNode[] => {
         let flat: SyllabusNode[] = [];
@@ -61,9 +62,9 @@ const findNextInSyllabus = (nodes: SyllabusNode[], currentArticleId: string): { 
         });
         return flat;
     };
-    
+
     const flatNodes = flatten(nodes);
-    
+
     for (let i = 0; i < flatNodes.length; i++) {
         const node = flatNodes[i];
         if (node.curatedArticleIds.includes(currentArticleId)) {
@@ -71,16 +72,16 @@ const findNextInSyllabus = (nodes: SyllabusNode[], currentArticleId: string): { 
             const idxInNode = node.curatedArticleIds.indexOf(currentArticleId);
             if (idxInNode < node.curatedArticleIds.length - 1) {
                  const nextArtId = node.curatedArticleIds[idxInNode + 1];
-                 const nextArt = articles.find(a => a.id === nextArtId);
+                 const nextArt = allArticles.find(a => a.id === nextArtId);
                  if (nextArt) return { nextId: nextArtId, title: nextArt.title };
             }
-            
+
             // Otherwise check NEXT node
             if (i < flatNodes.length - 1) {
                 const nextNode = flatNodes[i + 1];
                 if (nextNode.curatedArticleIds.length > 0) {
                      const nextArtId = nextNode.curatedArticleIds[0];
-                     const nextArt = articles.find(a => a.id === nextArtId);
+                     const nextArt = allArticles.find(a => a.id === nextArtId);
                      if (nextArt) return { nextId: nextArtId, title: nextArt.title };
                 }
             }
@@ -91,8 +92,46 @@ const findNextInSyllabus = (nodes: SyllabusNode[], currentArticleId: string): { 
 
 export const ArticlePage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const article = articles.find(a => a.id === id);
   const { getArticleAnnotations, toggleBookmark, isBookmarked, markAsRead, hasRead } = useStore();
+
+  // Fetch article from API
+  const { data: articleData, isLoading: articleLoading, error: articleError } = useGetArticle(id ?? '');
+  const { data: allArticlesData } = useListArticles({});
+  const { data: pathsData } = useListLearningPaths({});
+
+  const article = articleData?.article;
+  const allArticles = allArticlesData?.articles ?? [];
+  const learningPaths = pathsData?.learningPaths ?? [];
+
+  // Show loading state
+  if (articleLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-black dark:border-white"></div>
+          <p className="mt-4 text-gray-500 dark:text-gray-400 font-bold uppercase tracking-widest">Loading Article...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show error state
+  if (articleError || !article) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center max-w-md">
+          <h2 className="text-2xl font-display font-bold mb-4 dark:text-white">Article Not Found</h2>
+          <p className="text-gray-500 dark:text-gray-400 mb-6">The article you&apos;re looking for doesn&apos;t exist or couldn&apos;t be loaded.</p>
+          <Link
+            to="/"
+            className="inline-block bg-black dark:bg-white text-white dark:text-black px-6 py-3 font-bold uppercase tracking-widest hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors"
+          >
+            Back to Library
+          </Link>
+        </div>
+      </div>
+    );
+  }
   
   const [annotations, setAnnotations] = useState<{ comments: Comment[], citations: Citation[] }>({ comments: [], citations: [] });
   const [citationMode, setCitationMode] = useState(false);
@@ -117,8 +156,8 @@ export const ArticlePage: React.FC = () => {
 
   const nextModule = useMemo(() => {
       if (!activeSyllabus || !article) return null;
-      return findNextInSyllabus(activeSyllabus.syllabus, article.id);
-  }, [activeSyllabus, article]);
+      return findNextInSyllabus(activeSyllabus.syllabus, article.id, allArticles);
+  }, [activeSyllabus, article, allArticles]);
 
   // --- Scroll Reset Effect ---
   useEffect(() => {
@@ -168,8 +207,6 @@ export const ArticlePage: React.FC = () => {
       
       return () => window.removeEventListener('scroll', throttledScroll);
   }, [id, markAsRead]);
-
-  if (!article) return <div>Not Found</div>;
 
   const bookmarked = isBookmarked(article.id);
   const isRead = hasRead(article.id);
@@ -272,11 +309,12 @@ export const ArticlePage: React.FC = () => {
 
       {activeSyllabus && (
           <div className="w-full">
-                <SyllabusBanner 
-                    path={activeSyllabus} 
-                    currentArticleId={article.id} 
+                <SyllabusBanner
+                    path={activeSyllabus}
+                    currentArticleId={article.id}
                     isDismissed={isSyllabusDismissed}
                     onDismiss={() => setIsSyllabusDismissed(true)}
+                    allArticles={allArticles}
                 />
           </div>
       )}
@@ -396,7 +434,7 @@ export const ArticlePage: React.FC = () => {
                 </header>
                 
                 {/* PRE-FLIGHT CHECK */}
-                <PrerequisiteCheck currentArticle={article} />
+                <PrerequisiteCheck currentArticle={article} allArticles={allArticles} />
 
                 {/* Content Body */}
                 <ArticleContent 
@@ -408,7 +446,7 @@ export const ArticlePage: React.FC = () => {
                 <hr className="my-16 border-black dark:border-white" />
 
                 {/* 3. CONTEXT MAP (Bottom of Article) */}
-                <ContextMap currentArticle={article} />
+                <ContextMap currentArticle={article} allArticles={allArticles} learningPaths={learningPaths} />
 
                 {/* 4. NEXT MODULE CARD */}
                 {nextModule ? (
@@ -468,7 +506,7 @@ export const ArticlePage: React.FC = () => {
                         transition={{ type: 'spring', damping: 25, stiffness: 200 }}
                         className="fixed right-0 top-0 bottom-0 w-full md:w-[500px] bg-white dark:bg-gray-900 z-50 shadow-2xl"
                     >
-                         <KnowledgeCompass currentArticle={article} onClose={() => setIsCompassOpen(false)} />
+                         <KnowledgeCompass currentArticle={article} onClose={() => setIsCompassOpen(false)} allArticles={allArticles} learningPaths={learningPaths} />
                     </motion.div>
                 </>
             )}

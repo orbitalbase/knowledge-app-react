@@ -3,13 +3,14 @@ import { Link } from "react-router-dom";
 import { ChevronDown, CheckCircle, Layers, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { LearningPath, SyllabusNode } from "@knowledge-system/shared/learning-path";
-import { articles } from "../data";
+import type { Article } from "@knowledge-system/shared/knowledge";
 
 interface SyllabusBannerProps {
   path: LearningPath;
   currentArticleId: string;
   isDismissed: boolean;
   onDismiss: () => void;
+  allArticles: Article[];
 }
 
 const flattenSyllabus = (nodes: SyllabusNode[]): SyllabusNode[] => {
@@ -28,6 +29,7 @@ export const SyllabusBanner: React.FC<SyllabusBannerProps> = ({
   currentArticleId,
   isDismissed,
   onDismiss,
+  allArticles,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -122,7 +124,7 @@ export const SyllabusBanner: React.FC<SyllabusBannerProps> = ({
                 {flatNodes.map((node, idx) => {
                   const isPast = idx < currentNodeIndex;
                   const isCurrent = idx === currentNodeIndex;
-                  const curatedArticle = articles.find(
+                  const curatedArticle = allArticles.find(
                     (a) => a.id === node.curatedArticleIds[0],
                   );
 

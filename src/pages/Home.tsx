@@ -1,11 +1,11 @@
 
 import React from 'react';
-import { articles, learningPaths } from '../data';
 import { ArticleCard } from '../components/ArticleCard';
 import { ArrowRight, TrendingUp, Layers, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
 import { Category } from '@knowledge-system/shared/knowledge';
+import { useListArticles, useListLearningPaths } from '../hooks/useApi';
 
 const SectionHeader: React.FC<{ title: string; subtitle?: string; icon?: React.ReactNode }> = ({ title, subtitle, icon }) => (
     <div className="border-b-4 border-black dark:border-white pb-2 mb-10 flex flex-col md:flex-row md:justify-between md:items-end gap-2 transition-colors">
@@ -19,7 +19,56 @@ const SectionHeader: React.FC<{ title: string; subtitle?: string; icon?: React.R
 
 export const Home: React.FC = () => {
   const { user } = useStore();
-  
+
+  // Fetch articles from API
+  const { data: articlesResponse, isLoading: articlesLoading, error: articlesError } = useListArticles({});
+  const { data: pathsResponse, isLoading: pathsLoading, error: pathsError } = useListLearningPaths({});
+
+  const articles = articlesResponse?.articles ?? [];
+  const learningPaths = pathsResponse?.learningPaths ?? [];
+
+  // Show loading state
+  if (articlesLoading || pathsLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-black dark:border-white"></div>
+          <p className="mt-4 text-gray-500 dark:text-gray-400 font-bold uppercase tracking-widest">Loading Knowledge...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show error state
+  if (articlesError || pathsError) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center max-w-md">
+          <h2 className="text-2xl font-display font-bold mb-4 dark:text-white">Connection Error</h2>
+          <p className="text-gray-500 dark:text-gray-400 mb-6">Unable to connect to the knowledge server. Please make sure the backend is running on localhost:8080.</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="bg-black dark:bg-white text-white dark:text-black px-6 py-3 font-bold uppercase tracking-widest hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors"
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Show empty state
+  if (articles.length === 0 && learningPaths.length === 0) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center max-w-md">
+          <h2 className="text-2xl font-display font-bold mb-4 dark:text-white">No Knowledge Found</h2>
+          <p className="text-gray-500 dark:text-gray-400">The knowledge base appears to be empty. Try running the backend with the /seed command to generate sample data.</p>
+        </div>
+      </div>
+    );
+  }
+
   const heroArticle = articles.find(a => a.id === '1') || articles[0];
   const deepDives = articles.filter(a => a.category === Category.DEEP_DIVE && a.id !== heroArticle.id);
   const opinions = articles.filter(a => a.category === Category.OPINION);
@@ -28,7 +77,7 @@ export const Home: React.FC = () => {
 
   // Recommendation Logic
   const recommendedArticles = user?.interests && user.interests.length > 0
-    ? articles.filter(a => 
+    ? articles.filter(a =>
         a.id !== heroArticle.id &&
         a.tags.some(tag => user.interests.includes(tag))
       ).slice(0, 4)

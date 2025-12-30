@@ -8,15 +8,16 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Article } from "@knowledge-system/shared/knowledge";
-import { articles } from "../data";
 import { useStore } from "../context/StoreContext";
 
 interface PrerequisiteCheckProps {
   currentArticle: Article;
+  allArticles: Article[];
 }
 
 export const PrerequisiteCheck: React.FC<PrerequisiteCheckProps> = ({
   currentArticle,
+  allArticles,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const { hasRead } = useStore();
@@ -28,7 +29,7 @@ export const PrerequisiteCheck: React.FC<PrerequisiteCheckProps> = ({
     return null;
 
   const prereqs = currentArticle.prerequisites
-    .map((id) => articles.find((a) => a.id === id))
+    .map((id) => allArticles.find((a) => a.id === id))
     .filter(Boolean) as Article[];
 
   // Analysis Logic

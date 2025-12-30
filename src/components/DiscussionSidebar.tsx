@@ -14,7 +14,8 @@ import {
 import type { Comment, Citation } from "@knowledge-system/shared/interaction";
 import { CitationType } from "@knowledge-system/shared/interaction";
 import { useStore } from "../context/StoreContext";
-import { quizzes } from "../data";
+import { useGetQuiz } from "../hooks/useApi";
+import type { Quiz } from "@knowledge-system/shared/quiz";
 import { QuizRunner } from "./QuizRunner";
 
 interface DiscussionSidebarProps {
@@ -41,8 +42,9 @@ export const DiscussionSidebar: React.FC<DiscussionSidebarProps> = ({
   >("comments");
   const [newComment, setNewComment] = useState("");
 
-  // Quiz State
-  const availableQuizzes = quizzes.filter((q) => q.articleId === articleId);
+  // Quiz State - fetch quiz from API if available
+  const { data: quizData } = useGetQuiz(articleId);
+  const availableQuizzes: Quiz[] = quizData?.quiz ? [quizData.quiz] : [];
   const [activeQuizId, setActiveQuizId] = useState<string | null>(null);
 
   React.useEffect(() => {

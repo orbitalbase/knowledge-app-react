@@ -1,3 +1,15 @@
+/**
+ * DEPRECATED - This file is no longer used.
+ *
+ * All data should now come from the API using the hooks in src/hooks/useApi.ts.
+ *
+ * This file is kept for reference purposes only.
+ *
+ * To fetch articles, use: useListArticles() or useGetArticle(id)
+ * To fetch learning paths, use: useListLearningPaths() or useGetLearningPath(id)
+ * To fetch quizzes, use: useGetQuiz(articleId)
+ */
+
 import { create } from "@bufbuild/protobuf";
 import type { Article } from "@knowledge-system/shared/knowledge";
 import type { LearningPath } from "@knowledge-system/shared/learning-path";

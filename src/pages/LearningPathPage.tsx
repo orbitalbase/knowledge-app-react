@@ -1,6 +1,5 @@
 import React, { useState, useMemo } from "react";
 import { useParams, Link } from "react-router-dom";
-import { learningPaths, articles } from "../data";
 import type { SyllabusNode } from "@knowledge-system/shared/learning-path";
 import type { Article } from "@knowledge-system/shared/knowledge";
 import { NodeStatus, NodeType } from "@knowledge-system/shared/learning-path";
@@ -19,6 +18,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useStore } from "../context/StoreContext";
+import { useGetLearningPath, useListArticles } from "../hooks/useApi";
 
 // --- Components ---
 
@@ -54,14 +54,15 @@ const NodeCard: React.FC<{
   node: SyllabusNode;
   hasRead: (id: string) => boolean;
   isCompleted: boolean;
-}> = ({ node, hasRead, isCompleted }) => {
+  allArticles: Article[];
+}> = ({ node, hasRead, isCompleted, allArticles }) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
   const curatedArticles = node.curatedArticleIds
-    .map((id) => articles.find((a) => a.id === id))
+    .map((id) => allArticles.find((a) => a.id === id))
     .filter(Boolean);
   const dynamicArticles = node.dynamicTags
-    ? articles.filter(
+    ? allArticles.filter(
         (a) =>
           !node.curatedArticleIds.includes(a.id) &&
           a.tags.some((t) => node.dynamicTags?.includes(t)),
@@ -203,7 +204,8 @@ const NodeCard: React.FC<{
 const LinearPathRenderer: React.FC<{
   roots: SyllabusNode[];
   hasRead: (id: string) => boolean;
-}> = ({ roots, hasRead }) => {
+  allArticles: Article[];
+}> = ({ roots, hasRead, allArticles }) => {
   // Flatten logic
   const items = useMemo(() => {
     const result: Array<{ type: "node" | "branch" | "end"; data: SyllabusNode | SyllabusNode[] | null }> = [];
@@ -234,7 +236,7 @@ const LinearPathRenderer: React.FC<{
         if (item.type === "node") {
           const node = item.data as SyllabusNode;
           const curatedArticles = node.curatedArticleIds
-            .map((id) => articles.find((a) => a.id === id))
+            .map((id) => allArticles.find((a) => a.id === id))
             .filter(Boolean);
           const isCompleted =
             curatedArticles.length > 0 &&
@@ -263,6 +265,7 @@ const LinearPathRenderer: React.FC<{
                   node={node}
                   hasRead={hasRead}
                   isCompleted={effectiveCompletion}
+                  allArticles={allArticles}
                 />
               </div>
             </div>
@@ -311,6 +314,7 @@ const LinearPathRenderer: React.FC<{
                         <LinearPathRenderer
                           roots={[branchRoot]}
                           hasRead={hasRead}
+                          allArticles={allArticles}
                         />
                       </div>
                     </div>
@@ -346,14 +350,45 @@ const LinearPathRenderer: React.FC<{
 
 export const LearningPathPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const path = learningPaths.find((p) => p.id === id);
   const [showChangelog, setShowChangelog] = useState(false);
   const { hasRead } = useStore();
 
-  if (!path)
+  // Fetch learning path and articles from API
+  const { data: pathData, isLoading: pathLoading, error: pathError } = useGetLearningPath(id ?? '');
+  const { data: articlesData } = useListArticles({});
+
+  const path = pathData?.learningPath;
+  const allArticles = articlesData?.articles ?? [];
+
+  // Show loading state
+  if (pathLoading) {
     return (
-      <div className="p-12 text-center dark:text-white">Path not found</div>
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-black dark:border-white"></div>
+          <p className="mt-4 text-gray-500 dark:text-gray-400 font-bold uppercase tracking-widest">Loading Learning Path...</p>
+        </div>
+      </div>
     );
+  }
+
+  // Show error state
+  if (pathError || !path) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center max-w-md">
+          <h2 className="text-2xl font-display font-bold mb-4 dark:text-white">Learning Path Not Found</h2>
+          <p className="text-gray-500 dark:text-gray-400 mb-6">The learning path you&apos;re looking for doesn&apos;t exist or couldn&apos;t be loaded.</p>
+          <Link
+            to="/"
+            className="inline-block bg-black dark:bg-white text-white dark:text-black px-6 py-3 font-bold uppercase tracking-widest hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors"
+          >
+            Back to Library
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   // Calculate Progress
   const flatten = (n: SyllabusNode[]): SyllabusNode[] => {
@@ -500,7 +535,7 @@ export const LearningPathPage: React.FC = () => {
           </div>
 
           {/* The Path Tree */}
-          <LinearPathRenderer roots={path.syllabus} hasRead={hasRead} />
+          <LinearPathRenderer roots={path.syllabus} hasRead={hasRead} allArticles={allArticles} />
         </div>
 
         <div className="mt-24 p-8 bg-black dark:bg-white text-white dark:text-black text-center rounded-xl">
