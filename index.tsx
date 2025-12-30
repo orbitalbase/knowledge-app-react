@@ -2,6 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
 import { StoreProvider } from "./src/context/StoreContext";
+import { ApiProviders } from "./src/providers";
 
 const rootElement = document.getElementById("root");
 if (!rootElement) {
@@ -11,8 +12,10 @@ if (!rootElement) {
 const root = ReactDOM.createRoot(rootElement);
 root.render(
   <React.StrictMode>
-    <StoreProvider>
-      <App />
-    </StoreProvider>
+    <ApiProviders>
+      <StoreProvider>
+        <App />
+      </StoreProvider>
+    </ApiProviders>
   </React.StrictMode>,
 );

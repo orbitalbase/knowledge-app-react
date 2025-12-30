@@ -26,7 +26,10 @@
   "dependencies": {
     "@bufbuild/protobuf": "^2.10.2",
     "@connectrpc/connect": "^2.0.0",
+    "@connectrpc/connect-query": "^2.2.0",
+    "@connectrpc/connect-web": "^2.1.1",
     "@knowledge-system/shared": "workspace:*",
+    "@tanstack/react-query": "^5.90.15",
     "framer-motion": "^12.23.26",
     "jiti": "^2.6.1",
     "lucide-react": "^0.562.0",
