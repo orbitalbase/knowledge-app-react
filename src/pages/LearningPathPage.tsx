@@ -357,7 +357,7 @@ export const LearningPathPage: React.FC = () => {
   const { data: pathData, isLoading: pathLoading, error: pathError } = useGetLearningPath(id ?? '');
   const { data: articlesData } = useListArticles({});
 
-  const path = pathData?.learningPath;
+  const path = pathData; // ConnectRPC returns LearningPath directly, not nested
   const allArticles = articlesData?.articles ?? [];
 
   // Show loading state
