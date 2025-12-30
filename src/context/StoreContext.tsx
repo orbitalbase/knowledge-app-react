@@ -66,7 +66,15 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (storedSearches) setRecentSearches(JSON.parse(storedSearches));
 
     const storedQuizzes = localStorage.getItem('bold_quiz_results');
-    if (storedQuizzes) setQuizResults(JSON.parse(storedQuizzes));
+    if (storedQuizzes) {
+      // Parse and convert date strings back to BigInt for protobuf
+      const parsed = JSON.parse(storedQuizzes);
+      const results = parsed.map((r: any) => ({
+        ...r,
+        date: BigInt(r.date)
+      }));
+      setQuizResults(results);
+    }
   }, []);
 
   const login = useCallback((name: string, interests: string[] = []) => {
@@ -179,7 +187,12 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         date: BigInt(Date.now())
       });
       const updatedResults = [newResult, ...prev];
-      localStorage.setItem('bold_quiz_results', JSON.stringify(updatedResults));
+      // Convert BigInt to string for localStorage serialization
+      const serialized = updatedResults.map(r => ({
+        ...r,
+        date: r.date.toString()
+      }));
+      localStorage.setItem('bold_quiz_results', JSON.stringify(serialized));
       return updatedResults;
     });
   }, [user]);
