@@ -1,11 +1,12 @@
 /**
  * Error Boundary Component
  *
- * Catches JavaScript errors in component tree, logs them, and displays a fallback UI.
+ * Catches JavaScript errors in component tree, logs them using pino, and displays a fallback UI.
  * This is a React best practice for handling errors in the component tree.
  */
 
 import React, { Component, ErrorInfo, ReactNode } from 'react';
+import { logger } from '../lib/logger';
 
 interface Props {
   children: ReactNode;
@@ -37,11 +38,20 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
-    // Log error to console in development
-    const isDev = (globalThis as { VITE_API_BASE_URL?: string }).VITE_API_BASE_URL !== undefined;
-    if (isDev) {
-      console.error('ErrorBoundary caught an error:', error, errorInfo);
-    }
+    // Log error with structured logger
+    const isDev = import.meta.env.MODE === 'development';
+
+    logger.error({
+      err: error,
+      component_stack: errorInfo.componentStack,
+      has_error: !!error,
+      error_message: error.message,
+      error_name: error.name,
+      // Add additional context in development
+      ...(isDev && {
+        error_stack: error.stack,
+      }),
+    }, 'react_error_boundary_caught');
 
     this.setState({
       error,
@@ -57,7 +67,7 @@ export class ErrorBoundary extends Component<Props, State> {
       }
 
       // Default fallback UI
-      const isDev = (globalThis as { VITE_API_BASE_URL?: string }).VITE_API_BASE_URL !== undefined;
+      const isDev = import.meta.env.MODE === 'development';
 
       return (
         <div className="min-h-screen flex items-center justify-center bg-off-white dark:bg-black p-6">

@@ -44,7 +44,7 @@ export const DiscussionSidebar: React.FC<DiscussionSidebarProps> = ({
 
   // Quiz State - fetch quiz from API if available
   const { data: quizData } = useGetQuiz(articleId);
-  const availableQuizzes: Quiz[] = quizData?.quiz ? [quizData.quiz] : [];
+  const availableQuizzes: Quiz[] = quizData ? [quizData] : [];
   const [activeQuizId, setActiveQuizId] = useState<string | null>(null);
 
   React.useEffect(() => {

@@ -45,12 +45,9 @@ import {
 
 /**
  * Hook to fetch a single article by ID
- * @param id - The article ID
- * @param options - Optional React Query options
  */
 export function useGetArticle(id: string, options?: { enabled?: boolean }) {
   const transport = useTransport();
-
   return useQuery(
     getArticle,
     { id },
@@ -63,15 +60,12 @@ export function useGetArticle(id: string, options?: { enabled?: boolean }) {
 
 /**
  * Hook to fetch a list of articles with optional filters
- * @param request - The list articles request parameters
- * @param options - Optional React Query options
  */
 export function useListArticles(
   request: Partial<ListArticlesRequest> = {},
   options?: { enabled?: boolean }
 ) {
   const transport = useTransport();
-
   return useQuery(
     listArticles,
     request as ListArticlesRequest,
@@ -84,15 +78,12 @@ export function useListArticles(
 
 /**
  * Hook to search articles by query
- * @param request - The search request parameters
- * @param options - Optional React Query options
  */
 export function useSearchArticles(
   request: Partial<SearchArticlesRequest>,
   options?: { enabled?: boolean }
 ) {
   const transport = useTransport();
-
   return useQuery(
     searchArticles,
     request as SearchArticlesRequest,
@@ -108,7 +99,6 @@ export function useSearchArticles(
  */
 export function useCreateArticle() {
   const transport = useTransport();
-
   return useMutation(createArticle, {
     transport,
   });
@@ -119,7 +109,6 @@ export function useCreateArticle() {
  */
 export function useUpdateArticle() {
   const transport = useTransport();
-
   return useMutation(updateArticle, {
     transport,
   });
@@ -130,7 +119,6 @@ export function useUpdateArticle() {
  */
 export function useDeleteArticle() {
   const transport = useTransport();
-
   return useMutation(deleteArticle, {
     transport,
   });
@@ -138,12 +126,9 @@ export function useDeleteArticle() {
 
 /**
  * Hook to fetch a single learning path by ID
- * @param id - The learning path ID
- * @param options - Optional React Query options
  */
 export function useGetLearningPath(id: string, options?: { enabled?: boolean }) {
   const transport = useTransport();
-
   return useQuery(
     getLearningPath,
     { id },
@@ -156,15 +141,12 @@ export function useGetLearningPath(id: string, options?: { enabled?: boolean }) 
 
 /**
  * Hook to fetch a list of learning paths
- * @param request - The list learning paths request parameters
- * @param options - Optional React Query options
  */
 export function useListLearningPaths(
   request: Partial<ListLearningPathsRequest> = {},
   options?: { enabled?: boolean }
 ) {
   const transport = useTransport();
-
   return useQuery(
     listLearningPaths,
     request as ListLearningPathsRequest,
@@ -180,7 +162,6 @@ export function useListLearningPaths(
  */
 export function useCreateLearningPath() {
   const transport = useTransport();
-
   return useMutation(createLearningPath, {
     transport,
   });
@@ -191,7 +172,6 @@ export function useCreateLearningPath() {
  */
 export function useUpdateLearningPath() {
   const transport = useTransport();
-
   return useMutation(updateLearningPath, {
     transport,
   });
@@ -202,7 +182,6 @@ export function useUpdateLearningPath() {
  */
 export function useDeleteLearningPath() {
   const transport = useTransport();
-
   return useMutation(deleteLearningPath, {
     transport,
   });
@@ -210,12 +189,9 @@ export function useDeleteLearningPath() {
 
 /**
  * Hook to fetch a quiz by article ID
- * @param articleId - The article ID to get quiz for
- * @param options - Optional React Query options
  */
 export function useGetQuiz(articleId: string, options?: { enabled?: boolean }) {
   const transport = useTransport();
-
   return useQuery(
     getQuiz,
     { articleId },
@@ -231,7 +207,6 @@ export function useGetQuiz(articleId: string, options?: { enabled?: boolean }) {
  */
 export function useSubmitQuizResult() {
   const transport = useTransport();
-
   return useMutation(submitQuizResult, {
     transport,
   });
@@ -239,15 +214,12 @@ export function useSubmitQuizResult() {
 
 /**
  * Hook to get quiz results for a user
- * @param request - The get quiz results request parameters
- * @param options - Optional React Query options
  */
 export function useGetQuizResults(
   request: Partial<GetQuizResultsRequest> = {},
   options?: { enabled?: boolean }
 ) {
   const transport = useTransport();
-
   return useQuery(
     getQuizResults,
     request as GetQuizResultsRequest,
@@ -260,12 +232,9 @@ export function useGetQuizResults(
 
 /**
  * Hook to fetch a user by ID
- * @param id - The user ID
- * @param options - Optional React Query options
  */
 export function useGetUser(id: string, options?: { enabled?: boolean }) {
   const transport = useTransport();
-
   return useQuery(
     getUser,
     { id },
@@ -281,7 +250,6 @@ export function useGetUser(id: string, options?: { enabled?: boolean }) {
  */
 export function useCreateBookmark() {
   const transport = useTransport();
-
   return useMutation(createBookmark, {
     transport,
   });
@@ -292,7 +260,6 @@ export function useCreateBookmark() {
  */
 export function useDeleteBookmark() {
   const transport = useTransport();
-
   return useMutation(deleteBookmark, {
     transport,
   });
@@ -300,15 +267,12 @@ export function useDeleteBookmark() {
 
 /**
  * Hook to list bookmarks for a user
- * @param request - The list bookmarks request parameters
- * @param options - Optional React Query options
  */
 export function useListBookmarks(
   request: Partial<ListBookmarksRequest> = {},
   options?: { enabled?: boolean }
 ) {
   const transport = useTransport();
-
   return useQuery(
     listBookmarks,
     request as ListBookmarksRequest,
@@ -324,7 +288,6 @@ export function useListBookmarks(
  */
 export function useCreateComment() {
   const transport = useTransport();
-
   return useMutation(createComment, {
     transport,
   });
@@ -332,15 +295,12 @@ export function useCreateComment() {
 
 /**
  * Hook to list comments for an article
- * @param request - The list comments request parameters
- * @param options - Optional React Query options
  */
 export function useListComments(
   request: Partial<ListCommentsRequest> = {},
   options?: { enabled?: boolean }
 ) {
   const transport = useTransport();
-
   return useQuery(
     listComments,
     request as ListCommentsRequest,
@@ -356,7 +316,6 @@ export function useListComments(
  */
 export function useCreateCitation() {
   const transport = useTransport();
-
   return useMutation(createCitation, {
     transport,
   });
@@ -364,15 +323,12 @@ export function useCreateCitation() {
 
 /**
  * Hook to list citations for an article
- * @param request - The list citations request parameters
- * @param options - Optional React Query options
  */
 export function useListCitations(
   request: Partial<ListCitationsRequest> = {},
   options?: { enabled?: boolean }
 ) {
   const transport = useTransport();
-
   return useQuery(
     listCitations,
     request as ListCitationsRequest,
