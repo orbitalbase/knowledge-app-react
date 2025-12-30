@@ -38,7 +38,8 @@ export class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
     // Log error to console in development
-    if (import.meta.env.DEV) {
+    const isDev = (globalThis as { VITE_API_BASE_URL?: string }).VITE_API_BASE_URL !== undefined;
+    if (isDev) {
       console.error('ErrorBoundary caught an error:', error, errorInfo);
     }
 
@@ -56,6 +57,8 @@ export class ErrorBoundary extends Component<Props, State> {
       }
 
       // Default fallback UI
+      const isDev = (globalThis as { VITE_API_BASE_URL?: string }).VITE_API_BASE_URL !== undefined;
+
       return (
         <div className="min-h-screen flex items-center justify-center bg-off-white dark:bg-black p-6">
           <div className="max-w-2xl w-full">
@@ -67,7 +70,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 An unexpected error occurred. Please try refreshing the page.
               </p>
 
-              {import.meta.env.DEV && this.state.error && (
+              {isDev && this.state.error && (
                 <details className="mt-4">
                   <summary className="cursor-pointer text-sm font-bold text-gray-700 dark:text-gray-300 hover:text-black dark:hover:text-white">
                     Error Details (Development Only)

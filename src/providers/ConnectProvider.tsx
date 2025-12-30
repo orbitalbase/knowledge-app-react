@@ -14,20 +14,16 @@ interface ConnectProviderProps {
  */
 export const ConnectProvider: React.FC<ConnectProviderProps> = ({
   children,
-  baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080'
+  baseUrl = (globalThis as { VITE_API_BASE_URL?: string }).VITE_API_BASE_URL || 'http://localhost:8080'
 }) => {
   // Create the transport for ConnectRPC
   const transport = createConnectTransport({
     baseUrl,
     // Use fetch with credentials for cookies
     interceptors: [
-      {
-        next(next) {
-          return async (req) => {
-            // Add any custom headers or authentication here
-            return next(req);
-          };
-        },
+      (next) => (req) => {
+        // Add any custom headers or authentication here
+        return next(req);
       },
     ],
   });

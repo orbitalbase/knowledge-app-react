@@ -19,34 +19,59 @@ export type {
   DeleteArticleRequest,
 } from '@knowledge-system/shared/knowledge';
 
+// Enums (must be exported as values, not types)
+export { Category, Difficulty } from '@knowledge-system/shared/knowledge';
+
 export type {
   // Learning path service types
   LearningPath,
-  Step,
+  SyllabusNode,
+  PathUpdate,
   GetLearningPathRequest,
   ListLearningPathsRequest,
   ListLearningPathsResponse,
+  CreateLearningPathRequest,
+  UpdateLearningPathRequest,
+  DeleteLearningPathRequest,
 } from '@knowledge-system/shared/learning-path';
+
+// Enums (must be exported as values, not types)
+export { NodeStatus, NodeType } from '@knowledge-system/shared/learning-path';
 
 export type {
   // Quiz service types
   Quiz,
-  Question,
-  Answer,
+  QuizQuestion,
+  QuizResult,
   GetQuizRequest,
-  SubmitAnswerRequest,
-  SubmitAnswerResponse,
+  SubmitQuizResultRequest,
+  GetQuizResultsRequest,
+  GetQuizResultsResponse,
 } from '@knowledge-system/shared/quiz';
 
 export type {
   // Interaction service types
+  User,
   Comment,
-  Like,
+  Bookmark,
+  Citation,
+  GetUserRequest,
+  CreateBookmarkRequest,
+  DeleteBookmarkRequest,
+  ListBookmarksRequest,
+  ListBookmarksResponse,
   CreateCommentRequest,
-  CreateLikeRequest,
+  ListCommentsRequest,
+  ListCommentsResponse,
+  CreateCitationRequest,
+  ListCitationsRequest,
+  ListCitationsResponse,
 } from '@knowledge-system/shared/interaction';
 
-// ConnectQuery service methods
+// Enums (must be exported as values, not types)
+export { CitationType } from '@knowledge-system/shared/interaction';
+
+// ConnectQuery service methods - Knowledge
 export {
   getArticle,
   listArticles,
@@ -56,6 +81,7 @@ export {
   deleteArticle,
 } from '@knowledge-system/shared/knowledge-connect';
 
+// ConnectQuery service methods - Learning Path
 export {
   getLearningPath,
   listLearningPaths,
@@ -64,17 +90,23 @@ export {
   deleteLearningPath,
 } from '@knowledge-system/shared/learning-path-connect';
 
+// ConnectQuery service methods - Quiz
 export {
   getQuiz,
-  submitAnswer,
-  startQuiz,
+  submitQuizResult,
+  getQuizResults,
 } from '@knowledge-system/shared/quiz-connect';
 
+// ConnectQuery service methods - Interaction
 export {
+  getUser,
+  createBookmark,
+  deleteBookmark,
+  listBookmarks,
   createComment,
-  createLike,
-  deleteComment,
-  deleteLike,
+  listComments,
+  createCitation,
+  listCitations,
 } from '@knowledge-system/shared/interaction-connect';
 
 /**
@@ -99,27 +131,4 @@ export interface ApiMutationResult<TData, TError, TVariables> {
   mutate: (variables: TVariables) => void;
   mutateAsync: (variables: TVariables) => Promise<TData>;
   reset: () => void;
-}
-
-/**
- * Enum for article categories (from proto)
- */
-export enum Category {
-  CATEGORY_UNSPECIFIED = 0,
-  CATEGORY_DEEP_DIVE = 1,
-  CATEGORY_QUICK_TIP = 2,
-  CATEGORY_OPINION = 3,
-  CATEGORY_NEWEST = 4,
-  CATEGORY_CASE_STUDY = 5,
-  CATEGORY_FUNDAMENTAL = 6,
-}
-
-/**
- * Enum for article difficulty (from proto)
- */
-export enum Difficulty {
-  DIFFICULTY_UNSPECIFIED = 0,
-  DIFFICULTY_BEGINNER = 1,
-  DIFFICULTY_INTERMEDIATE = 2,
-  DIFFICULTY_ADVANCED = 3,
 }

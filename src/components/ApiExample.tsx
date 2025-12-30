@@ -16,6 +16,7 @@
 import React from 'react';
 import { useListArticles } from '../hooks/useApi';
 import type { Article } from '../types/api';
+import { Category } from '../types/api';
 
 export const ApiExample: React.FC = () => {
   // Example 1: Fetch a list of articles
@@ -27,7 +28,7 @@ export const ApiExample: React.FC = () => {
   } = useListArticles(
     {
       pageSize: 10,
-      category: 1, // Category.DEEP_DIVE
+      category: Category.DEEP_DIVE,
     },
     { enabled: true } // Enable the query
   );
@@ -63,7 +64,7 @@ export const ApiExample: React.FC = () => {
           <p className="text-sm">{listError?.message || 'Unknown error'}</p>
           <p className="text-xs mt-2">
             Note: This is expected if the backend server is not running.
-            Make sure the backend is running at {import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080'}
+            Make sure the backend is running at {(globalThis as { VITE_API_BASE_URL?: string }).VITE_API_BASE_URL || 'http://localhost:8080'}
           </p>
         </div>
       )}
@@ -128,11 +129,12 @@ export const ApiExample: React.FC = () => {
         <pre className="bg-gray-900 text-gray-100 p-4 rounded-lg overflow-x-auto text-xs">
 {`// In your component:
 import { useListArticles } from '../hooks/useApi';
+import { Category } from '../types/api';
 
 function MyComponent() {
   const { data, isLoading, isError, error } = useListArticles({
     pageSize: 10,
-    category: 1, // Category.DEEP_DIVE
+    category: Category.DEEP_DIVE,
   });
 
   if (isLoading) return <div>Loading...</div>;

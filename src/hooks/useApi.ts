@@ -11,6 +11,10 @@ import type {
   ListArticlesRequest,
   SearchArticlesRequest,
   ListLearningPathsRequest,
+  ListBookmarksRequest,
+  ListCommentsRequest,
+  ListCitationsRequest,
+  GetQuizResultsRequest,
 } from '../types/api';
 
 // Re-export service methods from types
@@ -23,11 +27,20 @@ import {
   deleteArticle,
   getLearningPath,
   listLearningPaths,
+  createLearningPath,
+  updateLearningPath,
+  deleteLearningPath,
   getQuiz,
+  submitQuizResult,
+  getQuizResults,
+  getUser,
+  createBookmark,
+  deleteBookmark,
+  listBookmarks,
   createComment,
-  createLike,
-  deleteLike,
-  deleteComment,
+  listComments,
+  createCitation,
+  listCitations,
 } from '../types/api';
 
 /**
@@ -163,19 +176,145 @@ export function useListLearningPaths(
 }
 
 /**
- * Hook to fetch a quiz by ID
- * @param id - The quiz ID
+ * Hook to create a learning path
+ */
+export function useCreateLearningPath() {
+  const transport = useTransport();
+
+  return useMutation(createLearningPath, {
+    transport,
+  });
+}
+
+/**
+ * Hook to update a learning path
+ */
+export function useUpdateLearningPath() {
+  const transport = useTransport();
+
+  return useMutation(updateLearningPath, {
+    transport,
+  });
+}
+
+/**
+ * Hook to delete a learning path
+ */
+export function useDeleteLearningPath() {
+  const transport = useTransport();
+
+  return useMutation(deleteLearningPath, {
+    transport,
+  });
+}
+
+/**
+ * Hook to fetch a quiz by article ID
+ * @param articleId - The article ID to get quiz for
  * @param options - Optional React Query options
  */
-export function useGetQuiz(id: string, options?: { enabled?: boolean }) {
+export function useGetQuiz(articleId: string, options?: { enabled?: boolean }) {
   const transport = useTransport();
 
   return useQuery(
     getQuiz,
+    { articleId },
+    {
+      transport,
+      enabled: options?.enabled !== false && !!articleId,
+    }
+  );
+}
+
+/**
+ * Hook to submit a quiz result
+ */
+export function useSubmitQuizResult() {
+  const transport = useTransport();
+
+  return useMutation(submitQuizResult, {
+    transport,
+  });
+}
+
+/**
+ * Hook to get quiz results for a user
+ * @param request - The get quiz results request parameters
+ * @param options - Optional React Query options
+ */
+export function useGetQuizResults(
+  request: Partial<GetQuizResultsRequest> = {},
+  options?: { enabled?: boolean }
+) {
+  const transport = useTransport();
+
+  return useQuery(
+    getQuizResults,
+    request as GetQuizResultsRequest,
+    {
+      transport,
+      enabled: options?.enabled !== false && !!request.userId,
+    }
+  );
+}
+
+/**
+ * Hook to fetch a user by ID
+ * @param id - The user ID
+ * @param options - Optional React Query options
+ */
+export function useGetUser(id: string, options?: { enabled?: boolean }) {
+  const transport = useTransport();
+
+  return useQuery(
+    getUser,
     { id },
     {
       transport,
       enabled: options?.enabled !== false && !!id,
+    }
+  );
+}
+
+/**
+ * Hook to create a bookmark
+ */
+export function useCreateBookmark() {
+  const transport = useTransport();
+
+  return useMutation(createBookmark, {
+    transport,
+  });
+}
+
+/**
+ * Hook to delete a bookmark
+ */
+export function useDeleteBookmark() {
+  const transport = useTransport();
+
+  return useMutation(deleteBookmark, {
+    transport,
+  });
+}
+
+/**
+ * Hook to list bookmarks for a user
+ * @param request - The list bookmarks request parameters
+ * @param options - Optional React Query options
+ */
+export function useListBookmarks(
+  request: Partial<ListBookmarksRequest> = {},
+  options?: { enabled?: boolean }
+) {
+  const transport = useTransport();
+
+  return useQuery(
+    listBookmarks,
+    request as ListBookmarksRequest,
+    {
+      transport,
+      enabled: options?.enabled !== false && !!request.userId,
     }
   );
 }
@@ -192,34 +331,54 @@ export function useCreateComment() {
 }
 
 /**
- * Hook to create a like
+ * Hook to list comments for an article
+ * @param request - The list comments request parameters
+ * @param options - Optional React Query options
  */
-export function useCreateLike() {
+export function useListComments(
+  request: Partial<ListCommentsRequest> = {},
+  options?: { enabled?: boolean }
+) {
   const transport = useTransport();
 
-  return useMutation(createLike, {
+  return useQuery(
+    listComments,
+    request as ListCommentsRequest,
+    {
+      transport,
+      enabled: options?.enabled !== false && !!request.articleId,
+    }
+  );
+}
+
+/**
+ * Hook to create a citation
+ */
+export function useCreateCitation() {
+  const transport = useTransport();
+
+  return useMutation(createCitation, {
     transport,
   });
 }
 
 /**
- * Hook to delete a like
+ * Hook to list citations for an article
+ * @param request - The list citations request parameters
+ * @param options - Optional React Query options
  */
-export function useDeleteLike() {
+export function useListCitations(
+  request: Partial<ListCitationsRequest> = {},
+  options?: { enabled?: boolean }
+) {
   const transport = useTransport();
 
-  return useMutation(deleteLike, {
-    transport,
-  });
-}
-
-/**
- * Hook to delete a comment
- */
-export function useDeleteComment() {
-  const transport = useTransport();
-
-  return useMutation(deleteComment, {
-    transport,
-  });
+  return useQuery(
+    listCitations,
+    request as ListCitationsRequest,
+    {
+      transport,
+      enabled: options?.enabled !== false && !!request.articleId,
+    }
+  );
 }
